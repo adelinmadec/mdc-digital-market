@@ -1,0 +1,4 @@
+MDC Creator Website Pack
+Version: 1.0.0
+Package contents: three responsive website templates, CSS, JavaScript, SVG favicons, README and license.
+Built automatically by GitHub Actions.
