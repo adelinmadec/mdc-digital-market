@@ -16,7 +16,8 @@ form.addEventListener('submit', async (event) => {
       password: document.getElementById('password').value
     });
     if (error) throw error;
-    status.textContent = 'Connexion réussie. Votre session créateur est active sur cet appareil. Les publications et paiements restent en préparation.';
+    status.textContent = 'Connexion réussie. Ouverture de votre espace créateur…';
+    window.location.replace('creator.html');
   } catch (error) {
     status.textContent = error.message || 'Connexion impossible. Vérifiez vos identifiants et la confirmation e-mail.';
   } finally { button.disabled = false; }
