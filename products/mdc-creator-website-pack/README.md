@@ -1,45 +1,63 @@
 # MDC Creator Website Pack
 
-Pack de trois modèles de sites responsives, autonomes et personnalisables, conçu pour être utilisé hors ligne.
+Un pack de **3 modèles de sites web responsives**, conçus pour être personnalisés par un indépendant, une petite entreprise, un créateur ou une marque. Les fichiers sont autonomes : aucun framework, abonnement, CDN ou téléchargement supplémentaire n'est nécessaire.
+
+## Choisir le bon modèle
+
+| Dossier | Pour qui ? | Utilisation |
+|---|---|---|
+| `01-studio/` | Agence, studio créatif, freelance, prestataire | Présenter ses services, ses réalisations et obtenir des demandes de contact par e-mail |
+| `02-portfolio/` | Designer, développeur, photographe, artiste, étudiant | Montrer ses projets, ses compétences et son profil |
+| `03-product/` | Petite marque, boutique, artisan, créateur de produit | Présenter une offre, ses avantages, répondre aux questions et orienter vers le contact |
 
 ## Aperçus en ligne
 
-- Studio : https://adelinmadec.github.io/mdc-digital-market/products/mdc-creator-website-pack/01-studio/
-- Portfolio : https://adelinmadec.github.io/mdc-digital-market/products/mdc-creator-website-pack/02-portfolio/
-- Product : https://adelinmadec.github.io/mdc-digital-market/products/mdc-creator-website-pack/03-product/
+- [Studio — démonstration](https://adelinmadec.github.io/mdc-digital-market/products/mdc-creator-website-pack/01-studio/)
+- [Portfolio — démonstration](https://adelinmadec.github.io/mdc-digital-market/products/mdc-creator-website-pack/02-portfolio/)
+- [Product — démonstration](https://adelinmadec.github.io/mdc-digital-market/products/mdc-creator-website-pack/03-product/)
 
-## Contenu du pack
+Les démonstrations montrent la structure et le design. Elles ne représentent pas des entreprises réelles et ne prennent pas de commandes.
 
-- `01-studio/` : site vitrine pour agence, studio ou freelance.
-- `02-portfolio/` : portfolio personnel et présentation de projets.
-- `03-product/` : page de présentation d'un produit ou service.
+## Ce que contient chaque modèle
 
-Chaque modèle comprend :
-- `index.html` : page principale.
-- `assets/css/style.css` : styles et mise en page responsive.
-- `assets/js/script.js` : interactions légères.
-- `assets/icons/favicon.svg` : icône de navigateur au format SVG.
+- `index.html` : contenu et structure de la page.
+- `assets/css/style.css` : couleurs, typographie, espacements et mise en page.
+- `assets/js/script.js` : interactions du menu mobile et année automatique du pied de page, selon le modèle.
+- `assets/icons/favicon.svg` : icône de l'onglet du navigateur.
 
-## Installation
+## Démarrage rapide
 
-1. Extrayez l'archive ZIP dans un dossier de votre choix.
-2. Ouvrez le dossier du modèle que vous souhaitez utiliser.
-3. Lancez `index.html dans un navigateur récent.
-4. Modifiez les textes, couleurs, liens et coordonnées dans les fichiers.
-5. Conservez l'arborescence `assets/` pour que les styles, scripts et icônes se chargent correctement.
+1. Téléchargez et extrayez le ZIP.
+2. Ouvrez le dossier du modèle choisi.
+3. Double-cliquez sur `index.html` pour voir le site dans votre navigateur.
+4. Ouvrez `index.html` dans un éditeur de texte ou de code pour modifier les textes et les liens.
+5. Ouvrez `assets/css/style.css` pour changer les couleurs, les polices, les tailles et l'apparence.
+6. Gardez les dossiers `assets/css`, `assets/js` et `assets/icons` à leur place afin que le site continue de fonctionner.
 
-Aucun framework, CDN ou téléchargement supplémentaire n'est requis pour faire fonctionner les modèles.
+## Personnalisation indispensable avant publication
 
-## Avant publication
+- Remplacez le nom de démonstration, les textes, les projets et les exemples par vos propres informations.
+- Remplacez toutes les adresses e-mail en `example.com` par une adresse que vous consultez réellement.
+- Ajoutez vos propres photos, logos et visuels, en optimisant leur poids pour le chargement mobile.
+- Vérifiez chaque lien et chaque bouton sur téléphone et ordinateur.
+- Relisez les textes, les prix, les conditions et les coordonnées avant de publier.
+- Ajoutez vos propres pages de confidentialité, mentions légales et conditions si votre activité l'exige.
 
-- Remplacez les noms, textes et exemples fictifs par vos propres contenus.
-- Remplacez les adresses e-mail de démonstration.
-- Vérifiez tous les liens et ajoutez vos véritables coordonnées.
-- Les formulaires et interactions de démonstration ne transmettent aucune donnée.
-- Le modèle Product est une présentation visuelle : il ne traite aucune commande ni aucun paiement.
+## Limites fonctionnelles à connaître
 
-## Licence
+- Les liens e-mail ouvrent le logiciel de messagerie du visiteur ; ils ne constituent pas un formulaire envoyé à un serveur.
+- Les formulaires, commandes, paniers, paiements, comptes clients et bases de données ne sont pas inclus.
+- Le modèle Product est une page de présentation : il ne vend pas et n'encaisse aucun paiement.
+- Aucun hébergement, nom de domaine, adresse e-mail professionnelle, service de paiement ou support technique externe n'est inclus.
 
-Consultez `LICENSE.txt` à la racine du pack. Aucun hébergement, nom de domaine, service d'e-mail ou système de paiement n'est inclus.
+Ces limites sont indiquées pour que vous sachiez précisément ce que vous achetez et ce qu'il reste à configurer.
 
-Créé pour MDC DIGITAL MARKET.
+## Publication
+
+Vous pouvez héberger les fichiers sur un hébergeur web statique. Envoyez le contenu du dossier du modèle choisi en conservant l'arborescence. Testez ensuite l'adresse publique sur un téléphone et un ordinateur. Pour un domaine personnalisé ou des fonctions serveur (formulaire, compte, paiement), un service et une configuration supplémentaires seront nécessaires.
+
+## Licence et version
+
+Consultez `LICENSE.txt` à la racine du pack pour les conditions d'utilisation. La version du pack est indiquée dans `PACK-VERSION.txt`.
+
+Créé par MDC Digital Market.
