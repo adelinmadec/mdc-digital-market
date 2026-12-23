@@ -1,0 +1,44 @@
+# MDC Marketplace — architecture and activation plan
+
+This directory defines the secure marketplace foundation. The public GitHub Pages storefront remains a catalogue only. Purchases, seller balances, downloads, resale transfers and payouts must not be simulated in browser JavaScript or localStorage.
+
+## Marketplace rules
+- A creator may submit an original model and declare its authorship and included third-party assets.
+- A buyer may resell a purchased model only when the original licence explicitly grants resale/transfer rights. Purchase alone does not grant resale rights.
+- Every exclusive listing represents one transferable ownership/licence slot. A successful sale atomically closes the listing and transfers the slot to the buyer. It must not remain publicly purchasable.
+- Re-listing is allowed only when the seller owns the current transferable slot and has no conflicting rights or copies contrary to the listing's exclusivity terms.
+- An identical SHA-256 fingerprint is a strong duplicate signal, not proof of infringement. Similarity checks and human review are required; creators can submit evidence and appeal.
+- A valid buyer receives a private download entitlement for 7 days after purchase. Expiry disables the download endpoint, not legal ownership or the audit record. Never delete the source archive automatically.
+- Proposed MDC commission: 10% of resale price, configurable and disclosed before listing. Fees, network costs, refunds and chargebacks must be accounted for explicitly.
+- Seller proceeds remain pending until payment is confirmed and any fraud/refund hold has elapsed. Only settled ledger funds may be requested for payout.
+
+## Required production components
+1. Authenticated backend with verified email and seller onboarding.
+2. PostgreSQL database using schema.sql; enforce ownership, listing availability, ledger and payout rules server-side.
+3. Private object storage for ZIP archives. Never expose permanent public download URLs.
+4. Payment provider integration with signed webhook verification and idempotency. FaucetPay Merchant access is not assumed to include marketplace escrow, split payments or seller payouts; verify account permissions and API terms before enabling.
+5. Admin moderation queue, takedown/appeal process and audit trail.
+6. Scheduled job to expire download entitlements after 7 days. Keep purchase and ownership records.
+7. Payout service with address validation, minimum threshold, compliance checks, manual approval initially, and transaction hash recorded after payment.
+8. Security controls: rate limits, malware scanning, ZIP path traversal checks, file-size limits, CSRF protection, authorization on every object, webhook signature verification, secret management and backups.
+
+## Suggested initial operating policy
+- Seller attests that they created the submitted work or have documented rights to distribute it.
+- A purchased item is resellable only if its licence says transferable_resale.
+- An exclusive sale transfers the licence slot. The previous owner loses the right to use, distribute or resell the model except for explicitly stated limited rights.
+- Duplicate fingerprints trigger review, not automatic guilt. Similarity signals are advisory.
+- Reports pause a listing only where credible evidence or a clear policy violation exists; provide notice and appeal.
+- Suggested initial payout threshold: USD 5 equivalent, subject to provider minimums, fees, supported countries and applicable law. The proposed 10% commission is not a live promise.
+
+## Not activated yet
+The current site is static GitHub Pages. It has no authenticated marketplace backend, secure private file delivery, seller wallet ledger, payment webhook processing or payout engine. Do not advertise that buyers can pay, sellers can withdraw, or exclusive ownership is enforced until those systems are deployed and tested. Do not collect wallet addresses or payment credentials on the static site.
+
+## Implementation order
+1. Select backend/database, private storage and payment/payout provider.
+2. Deploy schema and authenticated API.
+3. Implement creator submission and admin moderation.
+4. Implement checkout confirmation, atomic exclusive sale and ledger posting.
+5. Implement private seven-day download entitlements.
+6. Implement resale listing and atomic ownership transfer.
+7. Implement payout requests and manually approved payouts.
+8. Run security, concurrency, refund and end-to-end tests before enabling public sales.
