@@ -2,6 +2,14 @@
 
 This directory defines the secure marketplace foundation. The public GitHub Pages storefront remains a catalogue only. Purchases, seller balances, downloads, resale transfers and payouts must not be simulated in browser JavaScript or localStorage.
 
+## Public website and creator area
+- The public homepage (`index.html`) is the marketing storefront: its first product-focused section must show only published, genuinely available products.
+- Product creation, ZIP submission and listing management must never replace the public homepage or appear as the default landing page.
+- Creator tools belong in a separate authenticated creator dashboard (for example, `/creator/` or a dedicated application route) and must be visible only after backend authentication and seller onboarding.
+- Draft, pending-review, rejected, sold, paused and upcoming products must not be presented as purchasable published products. The catalogue may show clearly labelled upcoming items only on its dedicated catalogue page if desired.
+- When the backend is connected, the homepage and catalogue should read approved active listings from a public, read-only API view. Never expose private ZIP object keys, seller data, payment state or wallet information in public responses.
+- Until that API exists, the homepage may show only manually maintained, verified published products; it must not invent listings or imply that creator submissions and sales are live.
+
 ## Marketplace rules
 - A creator may submit an original model and declare its authorship and included third-party assets.
 - A buyer may resell a purchased model only when the original licence explicitly grants resale/transfer rights. Purchase alone does not grant resale rights.
