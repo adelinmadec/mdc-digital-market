@@ -28,6 +28,13 @@
 <div class="preview" id="preview" aria-live="polite"></div>
 <div class="actions"><button class="btn" type="submit">Vérifier ma fiche ↗</button><a class="secondary" href="creator-login.html">Connexion créateur</a><a class="secondary" href="marketplace/MODERATION.md">Règles de publication</a></div>
 </form><footer class="bottom">© MDC Digital Market — Espace de préparation créateur. Les soumissions réelles seront activées après sécurisation du backend.</footer></main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './assets/js/supabase-client.js';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const { data: { session }, error } = await supabase.auth.getSession();
+if (error || !session) window.location.replace('creator-login.html');
+</script>
 <script>
 const form=document.getElementById('listingForm'),preview=document.getElementById('preview');
 form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const f=document.getElementById('zip').files[0];if(!f||!f.name.toLowerCase().endsWith('.zip')){alert('Veuillez sélectionner une archive ZIP valide.');return}const money=Number(document.getElementById('price').value);if(!Number.isFinite(money)||money<0){alert('Vérifiez le prix indiqué.');return}const title=document.getElementById('title').value.trim();preview.innerHTML='<b>Fiche prête à être vérifiée — aperçu local uniquement</b><br>Produit : '+escapeHTML(title)+'<br>Catégorie : '+escapeHTML(document.getElementById('category').value)+'<br>Prix demandé : '+money.toFixed(2)+' USD<br>Archive sélectionnée : '+escapeHTML(f.name)+' ('+(f.size/1024/1024).toFixed(2)+' Mo)<br>Captures : '+document.getElementById('screens').files.length+' · Licence : '+escapeHTML(document.getElementById('license').selectedOptions[0].text)+'<br><br>Votre fiche n’a pas été envoyée. Le système de soumission sécurisé sera activé après la connexion du backend.';preview.classList.add('show');preview.scrollIntoView({behavior:'smooth',block:'center'})});
