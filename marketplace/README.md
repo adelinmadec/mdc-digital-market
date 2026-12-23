@@ -10,6 +10,12 @@ This directory defines the secure marketplace foundation. The public GitHub Page
 - When the backend is connected, the homepage and catalogue should read approved active listings from a public, read-only API view. Never expose private ZIP object keys, seller data, payment state or wallet information in public responses.
 - Until that API exists, the homepage may show only manually maintained, verified published products; it must not invent listings or imply that creator submissions and sales are live.
 
+## Creator interface prototype
+- `creator-login.html` is the separate creator sign-in entry point.
+- `creator.html` is a structured listing-preparation form covering product details, pricing, demo URL, icon, screenshots, complete ZIP, asset inventory, licence and rights declarations.
+- The form currently performs only local validation/preview. It does not upload files, create accounts, publish listings or accept payments.
+- FaucetPay Merchant access is not treated as user authentication. Do not request FaucetPay passwords, PINs, API keys or recovery phrases. A verified identity flow would require a documented provider-supported authentication method or a separate secure account system.
+
 ## Marketplace rules
 - A creator may submit an original model and declare its authorship and included third-party assets.
 - A buyer may resell a purchased model only when the original licence explicitly grants resale/transfer rights. Purchase alone does not grant resale rights.
