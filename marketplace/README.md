@@ -16,6 +16,13 @@ This directory defines the secure marketplace foundation. The public GitHub Page
 - The form currently performs only local validation/preview. It does not upload files, create accounts, publish listings or accept payments.
 - FaucetPay Merchant access is not treated as user authentication. Do not request FaucetPay passwords, PINs, API keys or recovery phrases. A verified identity flow would require a documented provider-supported authentication method or a separate secure account system.
 
+## Buyer identity without mandatory registration
+- Buyers should be able to complete checkout as guests; do not force a traditional profile before payment.
+- After a payment webhook is verified, the backend creates a minimal buyer record automatically and issues a private, high-entropy purchase-access token or sends a secure receipt/recovery link. The buyer can access eligible downloads and receipts without a password-based account.
+- Device/browser recognition may be used only as a convenience signal (for example, a secure, HttpOnly, SameSite cookie). It is not reliable identity proof: cookies can be deleted, browsers reset, devices shared or replaced, and private browsing blocks persistence. Never use invasive fingerprinting as the sole authentication or ownership mechanism.
+- Provide a secure recovery path using the payment receipt/reference plus verified email or another controlled recovery challenge. Never expose downloads based only on IP address or device fingerprint.
+- Optional passkey/account setup can be offered later for buyers who want cross-device access. Purchase ownership remains server-side and tied to the verified transaction, not to a device.
+
 ## Marketplace rules
 - A creator may submit an original model and declare its authorship and included third-party assets.
 - A buyer may resell a purchased model only when the original licence explicitly grants resale/transfer rights. Purchase alone does not grant resale rights.
