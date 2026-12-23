@@ -1,3 +1,34 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b18"><title>Créer un compte créateur — MDC Digital Market</title><style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');:root{--bg:#080b18;--text:#f4f6ff;--muted:#a4acc5;--cyan:#62e7ff;--line:#ffffff20}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 5%,#17305a77,transparent 35%),radial-gradient(ellipse at 90% 85%,#43236b55,transparent 35%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}.top{max-width:1100px;margin:auto;padding:22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.brand{font:700 15px 'Space Grotesk';letter-spacing:1px}.mark{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#62e7ff,#a68aff);color:#08101c;margin-right:9px}.back{font-size:12px;color:#b9c9e8}.card{max-width:590px;margin:55px auto;padding:32px 28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#151f39,#101629);box-shadow:0 25px 80px #0005}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:700}h1{font:700 35px 'Space Grotesk';margin:14px 0}p{font-size:13px;line-height:1.8;color:var(--muted)}label{display:block;font-size:12px;font-weight:700;margin:17px 0 7px}input{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#0b1225;color:white;font:13px 'DM Sans'}input:focus{outline:1px solid var(--cyan)}.btn{display:block;width:100%;margin-top:22px;padding:14px;border:0;border-radius:9px;background:linear-gradient(100deg,#5bdff5,#a48aff);color:#08101c;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.notice{margin-top:20px;padding:14px;border:1px solid #e8c66b55;border-radius:11px;background:#b78d2410;color:#e8d9ad;font-size:11px;line-height:1.8}.foot{margin-top:20px;font-size:12px;color:#8deaff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}@media(max-width:650px){.card{margin:25px 15px;padding:25px 20px}h1{font-size:30px}}
-</style></head><body><header class="top"><a class="brand" href="index.html"><span class="mark">M</span>MDC <span style="color:#aab5d4;font-weight:400">DIGITAL MARKET</span></a><a class="back" href="index.html">← Retour à la boutique</a></header><main class="card"><div class="eyebrow">INSCRIPTION · ESPACE CRÉATEUR</div><h1>Créer votre compte créateur.</h1><p>Un compte créateur sert à gérer vos modèles, vos publications et vos revenus. Les acheteurs, eux, n'auront pas besoin de créer un compte classique pour commander.</p><form id="register"><label for="name">Nom public / pseudonyme</label><input id="name" maxlength="50" placeholder="Le nom affiché sur vos créations" required><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" placeholder="vous@exemple.com" required><button class="btn" type="submit" disabled>Inscription sécurisée bientôt disponible</button></form><div class="notice"><b>Pourquoi cette inscription n'est-elle pas encore active ?</b><br>Nous devons d'abord connecter l'authentification et la base de données sécurisées. Ne saisissez aucun mot de passe FaucetPay, code PIN, clé API ou phrase secrète ici. FaucetPay pourra éventuellement être associé au compte pour les paiements/retraits, après vérification de ses possibilités officielles, mais ne sera pas utilisé comme connexion sans mécanisme d'authentification documenté.</div><div class="foot"><a href="creator-login.html">Déjà créateur ? Se connecter →</a><a href="creator.html">Préparer une publication →</a></div></main></body></html>
+</style></head><body><header class="top"><a class="brand" href="index.html"><span class="mark">M</span>MDC <span style="color:#aab5d4;font-weight:400">DIGITAL MARKET</span></a><a class="back" href="index.html">← Retour à la boutique</a></header><main class="card"><div class="eyebrow">INSCRIPTION · ESPACE CRÉATEUR</div><h1>Créer votre compte créateur.</h1><p>Un compte créateur sert à gérer vos modèles, vos publications et vos revenus. Les acheteurs, eux, n'auront pas besoin de créer un compte classique pour commander.</p><form id="register"><label for="name">Nom public / pseudonyme</label><input id="name" maxlength="50" placeholder="Le nom affiché sur vos créations" required><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" placeholder="vous@exemple.com" required><label for="password">Mot de passe (12 caractères minimum)</label><input id="password" type="password" autocomplete="new-password" minlength="12" required><label for="passwordConfirm">Confirmer le mot de passe</label><input id="passwordConfirm" type="password" autocomplete="new-password" minlength="12" required><button class="btn" id="submitBtn" type="submit">Créer mon compte sécurisé</button></form><div class="notice" id="status" role="status"><b>Inscription sécurisée Supabase.</b><br>Un e-mail de confirmation sera envoyé. Utilisez un mot de passe unique. Ne saisissez jamais vos identifiants FaucetPay ici.</div><div class="foot"><a href="creator-login.html">Déjà créateur ? Se connecter →</a><a href="creator.html">Préparer une publication →</a></div><script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './assets/js/supabase-client.js';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const form = document.getElementById('register');
+const status = document.getElementById('status');
+const button = document.getElementById('submitBtn');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  if (password !== document.getElementById('passwordConfirm').value) {
+    status.textContent = 'Les deux mots de passe ne correspondent pas.'; return;
+  }
+  button.disabled = true; status.textContent = 'Création du compte en cours…';
+  try {
+    const { error } = await supabase.auth.signUp({
+      email, password, options: {
+        data: { display_name: name },
+        emailRedirectTo: new URL('creator-login.html', window.location.href).href
+      }
+    });
+    if (error) throw error;
+    status.textContent = 'Demande envoyée. Vérifiez votre boîte e-mail et cliquez sur le lien de confirmation pour activer votre compte.';
+    form.reset();
+  } catch (error) {
+    status.textContent = error.message || 'Impossible de créer le compte. Réessayez.';
+  } finally { button.disabled = false; }
+});
+</script></main></body></html>
