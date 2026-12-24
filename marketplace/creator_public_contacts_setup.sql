@@ -22,6 +22,7 @@ alter table public.profiles
     char_length(x_url) <= 500
   );
 
+grant select on public.profiles to anon, authenticated;
 grant update (contact_email, whatsapp_url, telegram_url, discord_url, instagram_url,
   facebook_url, linkedin_url, x_url, contact_public) on public.profiles to authenticated;
 
