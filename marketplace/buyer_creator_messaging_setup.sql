@@ -26,17 +26,13 @@ create policy "Authenticated buyers can contact product creators"
   with check (
     auth.uid() = sender_id
     and sender_id <> recipient_id
+    and product_id is not null
     and exists (
-      select 1 from public.profiles creator
-      where creator.id = recipient_id
-    )
-    and (
-      product_id is null
-      or exists (
-        select 1 from public.marketplace_products product
-        where product.id = product_id
-          and product.creator_id = recipient_id
-      )
+      select 1 from public.marketplace_products product
+      where product.id = product_id
+        and product.creator_id = recipient_id
+        and product.moderation_status = 'approved'
+        and product.creator_visible = true
     )
   );
 
