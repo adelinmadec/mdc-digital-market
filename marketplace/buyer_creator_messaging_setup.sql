@@ -21,6 +21,7 @@ create index if not exists creator_messages_product_created_idx
 
 -- Seul le créateur propriétaire d'une annonce peut recevoir un message associé à celle-ci.
 drop policy if exists "Users can send messages as themselves" on public.creator_messages;
+drop policy if exists "Authenticated buyers can contact product creators" on public.creator_messages;
 create policy "Authenticated buyers can contact product creators"
   on public.creator_messages for insert to authenticated
   with check (
