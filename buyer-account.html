@@ -8,7 +8,8 @@
 <div class="notice">Pré-lancement : aucun paiement ni téléchargement n'est disponible pour le moment. L'historique affichera uniquement les commandes ajoutées par le serveur après vérification réelle du paiement. Ne partagez jamais votre mot de passe ou vos informations de portefeuille.</div>
 <div class="grid"><section class="card" id="authCard"><h2 id="authTitle">Connexion acheteur</h2><p class="muted">Vous pouvez aussi créer un compte facultatif pour retrouver vos achats sur plusieurs appareils.</p><form id="authForm"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" required><label for="password">Mot de passe</label><input id="password" type="password" minlength="12" autocomplete="current-password" required><button id="authSubmit" type="submit">Se connecter</button><button class="secondary" id="switchMode" type="button">Créer un compte</button></form><div class="status" id="authStatus" role="status"></div></section>
 <section class="card" id="profileCard" hidden><h2>Mon profil acheteur</h2><form id="profileForm"><label for="displayName">Nom à afficher</label><input id="displayName" maxlength="80" placeholder="Votre nom"><label for="country">Pays (facultatif)</label><input id="country" maxlength="80" placeholder="Votre pays"><button type="submit" id="saveProfile">Enregistrer le profil</button></form><div class="status" id="profileStatus" role="status"></div><button class="secondary" id="logout" type="button">Se déconnecter</button></section>
-<section class="card" id="ordersCard" hidden style="grid-column:1/-1"><h2>Mon historique d'achats</h2><p class="muted">Les commandes payées et leurs articles apparaîtront ici. Les téléchargements sécurisés seront ajoutés après la mise en place du serveur de paiement.</p><div id="orders"><div class="order">Chargement de votre historique…</div></div><div class="status" id="ordersStatus" role="status"></div></section></div>
+<section class="card" id="ordersCard" hidden style="grid-column:1/-1"><h2>Mon historique d'achats</h2><p class="muted">Les commandes payées et leurs articles apparaîtront ici. Les téléchargements sécurisés seront ajoutés après la mise en place du serveur de paiement.</p><div id="orders"><div class="order">Chargement de votre historique…</div></div><div class="status" id="ordersStatus" role="status"></div></section>
+<section class="card" id="messagesCard" hidden style="grid-column:1/-1"><h2>Mes messages aux créateurs</h2><p class="muted">Retrouvez vos échanges privés et répondez directement aux créateurs. Vos coordonnées personnelles restent confidentielles.</p><div id="buyerMessages"><div class="order">Chargement de vos messages…</div></div><div class="status" id="buyerMessagesStatus" role="status"></div></section></div>
 <footer class="foot">© MDC Digital Market · <a href="informations-legales.html">Informations légales</a></footer></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -18,13 +19,14 @@ let mode='login',session=null;
 $('switchMode').onclick=()=>{mode=mode==='login'?'register':'login';$('authTitle').textContent=mode==='login'?'Connexion acheteur':'Créer mon compte acheteur';$('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';$('switchMode').textContent=mode==='login'?'Créer un compte':'J’ai déjà un compte';$('authStatus').textContent='';};
 async function showAccount(){
  const result=await db.auth.getSession();session=result.data.session;
- if(!session){$('authCard').hidden=false;$('profileCard').hidden=true;$('ordersCard').hidden=true;return;}
- $('authCard').hidden=true;$('profileCard').hidden=false;$('ordersCard').hidden=false;
+ if(!session){$('authCard').hidden=false;$('profileCard').hidden=true;$('ordersCard').hidden=true;$('messagesCard').hidden=true;return;}
+ $('authCard').hidden=true;$('profileCard').hidden=false;$('ordersCard').hidden=false;$('messagesCard').hidden=false;
  let {data:p,error}=await db.from('buyer_profiles').select('display_name,country').eq('user_id',session.user.id).maybeSingle();
  if(!p&&!error){const created=await db.from('buyer_profiles').insert({user_id:session.user.id,display_name:session.user.user_metadata?.display_name||''}).select().single();p=created.data;error=created.error;}
  if(error){$('profileStatus').textContent='Profil indisponible : exécutez la migration acheteur dans Supabase.';}
  else{$('displayName').value=p?.display_name||'';$('country').value=p?.country||'';}
  await loadOrders();
+ await loadBuyerMessages();
 }
 async function loadOrders(){
  const box=$('orders');box.replaceChildren();
@@ -38,6 +40,25 @@ async function loadOrders(){
   card.append(title,detail);
   const {data:items}=await db.from('marketplace_order_items').select('product_title,unit_price_usd,license_type').eq('order_id',o.id);
   if(items?.length){for(const item of items){const line=document.createElement('div');line.textContent=item.product_title+' — '+Number(item.unit_price_usd).toFixed(2)+' USD';card.append(line);}}
+  box.append(card);
+ }
+}
+async function loadBuyerMessages(){
+ const box=$('buyerMessages'),status=$('buyerMessagesStatus');box.replaceChildren();status.textContent='';
+ const {data:messages,error}=await db.from('creator_messages').select('id,sender_id,recipient_id,product_id,body,created_at').or('sender_id.eq.'+session.user.id+',recipient_id.eq.'+session.user.id).order('created_at',{ascending:false}).limit(50);
+ if(error){status.textContent='Messagerie en attente : exécutez la migration buyer_creator_messaging_setup.sql dans Supabase.';return;}
+ if(!messages?.length){box.textContent='Aucun message pour le moment. Vous pouvez contacter un créateur depuis la fiche d’un produit.';return;}
+ for(const m of messages){
+  const card=document.createElement('article');card.className='order';
+  const meta=document.createElement('small');meta.textContent=(m.sender_id===session.user.id?'Vous avez envoyé':'Réponse du créateur')+' · '+new Date(m.created_at).toLocaleString();
+  const body=document.createElement('div');body.textContent=m.body;card.append(meta,body);
+  if(m.sender_id!==session.user.id){
+   const reply=document.createElement('textarea');reply.maxLength=3000;reply.placeholder='Votre réponse…';reply.style.cssText='width:100%;min-height:75px;margin-top:10px;padding:10px;border:1px solid #ffffff25;border-radius:8px;background:#0b1225;color:white;font:12px DM Sans';
+   const send=document.createElement('button');send.type='button';send.textContent='Répondre';
+   const feedback=document.createElement('small');
+   send.onclick=async()=>{const text=reply.value.trim();if(!text){feedback.textContent='Écrivez une réponse.';return;}send.disabled=true;try{const {error}=await db.from('creator_messages').insert({sender_id:session.user.id,recipient_id:m.sender_id,product_id:m.product_id,body:text});if(error)throw error;reply.value='';feedback.textContent='Réponse envoyée.';await loadBuyerMessages();}catch(err){feedback.textContent='Erreur : '+err.message;}finally{send.disabled=false;}};
+   card.append(reply,send,feedback);
+  }
   box.append(card);
  }
 }
