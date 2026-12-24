@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b18"><title>Mon espace acheteur — MDC Digital Market</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#080b18;--panel:#111a30;--text:#f4f6ff;--muted:#a4acc5;--cyan:#62e7ff;--line:#ffffff20}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#43236b55,transparent 32%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:960px;margin:auto;padding:0 22px}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font:700 14px 'Space Grotesk';letter-spacing:1px}.mark{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:10px;background:linear-gradient(135deg,#62e7ff,#a68aff);color:#08101c;margin-right:9px}.hero{padding:42px 0 22px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:700}h1,h2{font-family:'Space Grotesk'}h1{font-size:clamp(32px,5vw,46px);margin:12px 0}.muted{color:var(--muted);line-height:1.8;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:45px}.card{padding:24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#151f39,#101629)}.card h2{font-size:20px;margin:0 0 8px}label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px}input{width:100%;padding:12px;border:1px solid #ffffff25;border-radius:9px;background:#0b1225;color:white;font:13px 'DM Sans'}button{border:0;border-radius:9px;padding:13px 17px;background:linear-gradient(100deg,#5bdff5,#a48aff);color:#08101c;font-weight:800;font-size:12px;cursor:pointer;margin:14px 8px 0 0}.secondary{background:#ffffff16;color:#e8edff}.status{font-size:11px;color:#aeefff;line-height:1.7;margin-top:12px;min-height:20px}.order{padding:14px;border:1px solid var(--line);border-radius:10px;margin-top:10px;font-size:12px;line-height:1.8}.order small{display:block;color:var(--muted)}.notice{padding:13px;border:1px solid #e8c66b55;background:#b78d2410;color:#e8d9ad;border-radius:10px;font-size:11px;line-height:1.8;margin:18px 0}.foot{padding:20px 0;border-top:1px solid var(--line);font-size:11px;color:#8995b1}@media(max-width:720px){.grid{grid-template-columns:1fr}.card{padding:19px}}
+</style></head><body><header class="top wrap"><a class="brand" href="index.html"><span class="mark">M</span>MDC DIGITAL MARKET</a><nav><a href="boutique.html">Boutique</a>　<a href="creator-login.html">Espace créateur</a></nav></header>
+<main class="wrap"><section class="hero"><div class="eyebrow">ESPACE CLIENT · MDC</div><h1>Vos achats, au même endroit.</h1><p class="muted">Créez un accès facultatif pour retrouver votre profil et, lorsque les paiements seront activés, consulter vos commandes. L'achat invité restera disponible sans inscription.</p></section>
+<div class="notice">Pré-lancement : aucun paiement ni téléchargement n'est disponible pour le moment. L'historique affichera uniquement les commandes ajoutées par le serveur après vérification réelle du paiement. Ne partagez jamais votre mot de passe ou vos informations de portefeuille.</div>
+<div class="grid"><section class="card" id="authCard"><h2 id="authTitle">Connexion acheteur</h2><p class="muted">Vous pouvez aussi créer un compte facultatif pour retrouver vos achats sur plusieurs appareils.</p><form id="authForm"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" required><label for="password">Mot de passe</label><input id="password" type="password" minlength="12" autocomplete="current-password" required><button id="authSubmit" type="submit">Se connecter</button><button class="secondary" id="switchMode" type="button">Créer un compte</button></form><div class="status" id="authStatus" role="status"></div></section>
+<section class="card" id="profileCard" hidden><h2>Mon profil acheteur</h2><form id="profileForm"><label for="displayName">Nom à afficher</label><input id="displayName" maxlength="80" placeholder="Votre nom"><label for="country">Pays (facultatif)</label><input id="country" maxlength="80" placeholder="Votre pays"><button type="submit" id="saveProfile">Enregistrer le profil</button></form><div class="status" id="profileStatus" role="status"></div><button class="secondary" id="logout" type="button">Se déconnecter</button></section>
+<section class="card" id="ordersCard" hidden style="grid-column:1/-1"><h2>Mon historique d'achats</h2><p class="muted">Les commandes payées et leurs articles apparaîtront ici. Les téléchargements sécurisés seront ajoutés après la mise en place du serveur de paiement.</p><div id="orders"><div class="order">Chargement de votre historique…</div></div><div class="status" id="ordersStatus" role="status"></div></section></div>
+<footer class="foot">© MDC Digital Market · <a href="informations-legales.html">Informations légales</a></footer></main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './assets/js/supabase-client.js';
+const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getElementById(id);
+let mode='login',session=null;
+$('switchMode').onclick=()=>{mode=mode==='login'?'register':'login';$('authTitle').textContent=mode==='login'?'Connexion acheteur':'Créer mon compte acheteur';$('authSubmit').textContent=mode==='login'?'Se connecter':'Créer mon compte';$('switchMode').textContent=mode==='login'?'Créer un compte':'J’ai déjà un compte';$('authStatus').textContent='';};
+async function showAccount(){
+ const result=await db.auth.getSession();session=result.data.session;
+ if(!session){$('authCard').hidden=false;$('profileCard').hidden=true;$('ordersCard').hidden=true;return;}
+ $('authCard').hidden=true;$('profileCard').hidden=false;$('ordersCard').hidden=false;
+ let {data:p,error}=await db.from('buyer_profiles').select('display_name,country').eq('user_id',session.user.id).maybeSingle();
+ if(!p&&!error){const created=await db.from('buyer_profiles').insert({user_id:session.user.id,display_name:session.user.user_metadata?.display_name||''}).select().single();p=created.data;error=created.error;}
+ if(error){$('profileStatus').textContent='Profil indisponible : exécutez la migration acheteur dans Supabase.';}
+ else{$('displayName').value=p?.display_name||'';$('country').value=p?.country||'';}
+ await loadOrders();
+}
+async function loadOrders(){
+ const box=$('orders');box.replaceChildren();
+ const {data:orders,error}=await db.from('marketplace_orders').select('id,order_number,status,total_usd,currency,created_at,paid_at').order('created_at',{ascending:false});
+ if(error){$('ordersStatus').textContent='Historique indisponible. Vérifiez la migration acheteur.';return;}
+ if(!orders?.length){box.textContent='Aucun achat enregistré pour le moment.';$('ordersStatus').textContent='Vos futures commandes vérifiées apparaîtront ici.';return;}
+ for(const o of orders){
+  const card=document.createElement('article');card.className='order';
+  const title=document.createElement('strong');title.textContent='Commande '+o.order_number;
+  const detail=document.createElement('small');detail.textContent=new Date(o.created_at).toLocaleString()+' · '+o.status+' · '+Number(o.total_usd).toFixed(2)+' '+o.currency;
+  card.append(title,detail);
+  const {data:items}=await db.from('marketplace_order_items').select('product_title,unit_price_usd,license_type').eq('order_id',o.id);
+  if(items?.length){for(const item of items){const line=document.createElement('div');line.textContent=item.product_title+' — '+Number(item.unit_price_usd).toFixed(2)+' USD';card.append(line);}}
+  box.append(card);
+ }
+}
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('authSubmit').disabled=true;$('authStatus').textContent='Connexion…';
+ try{
+  const email=$('email').value.trim(),password=$('password').value;
+  if(mode==='register'){
+   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname, data:{account_type:'buyer'}}});
+   if(error)throw error;
+   if(!data.session){$('authStatus').textContent='Compte créé. Consultez votre e-mail pour confirmer votre adresse, puis connectez-vous.';return;}
+  }else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;}
+  await showAccount();
+ }catch(err){$('authStatus').textContent=err.message||'Connexion impossible.';}
+ finally{$('authSubmit').disabled=false;}
+});
+$('profileForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('saveProfile').disabled=true;
+ const {error}=await db.from('buyer_profiles').upsert({user_id:session.user.id,display_name:$('displayName').value.trim(),country:$('country').value.trim()},{onConflict:'user_id'});
+ $('profileStatus').textContent=error?'Enregistrement impossible : '+error.message:'Profil acheteur mis à jour.';
+ $('saveProfile').disabled=false;
+});
+$('logout').onclick=async()=>{await db.auth.signOut();session=null;await showAccount();};
+await showAccount();
+</script></body></html>
