@@ -7,7 +7,7 @@
 <main class="wrap"><section class="hero"><div class="eyebrow">FICHE PRODUIT · MDC DIGITAL MARKET</div><h1 id="title">Chargement du produit…</h1><p class="muted" id="subtitle"></p></section>
 <section class="panel"><div class="status" id="productStatus">Vérification de la fiche…</div><div class="price" id="price"></div><p class="desc" id="description"></p><h2>Contenu inclus</h2><div class="features" id="features"></div><div id="demoArea"></div><div class="notice"><b>Pré-lancement :</b> les paiements et téléchargements de ce produit ne sont pas encore activés. Aucun montant ne vous sera demandé. Le fichier ZIP reste dans un stockage privé jusqu’à la mise en service du paiement vérifié et de la livraison sécurisée.</div></section>
 <section class="panel"><h2>Licence et utilisation</h2><p class="desc" id="license"></p><p class="muted" style="font-size:11px">Les droits exacts seront affichés avec la licence complète validée par la modération avant toute vente.</p></section>
-<section class="panel" id="contactPanel" hidden><h2>Contacter le créateur</h2><p class="muted" id="creatorName"></p><p class="desc">Une question sur ce modèle ? Envoyez un message privé au créateur. Votre adresse e-mail et votre numéro ne seront pas affichés publiquement.</p><div id="contactAccess"></div><form id="contactForm" hidden><label for="contactBody" style="display:block;font-size:12px;font-weight:700;margin:12px 0 7px">Votre message</label><textarea id="contactBody" maxlength="3000" required placeholder="Écrivez votre question (3000 caractères maximum)…" style="width:100%;min-height:120px;padding:12px;border:1px solid #ffffff25;border-radius:9px;background:#0b1225;color:white;font:13px 'DM Sans'"></textarea><button class="btn" id="sendMessage" type="submit">Envoyer le message</button></form><div class="status" id="contactStatus" role="status"></div></section></main>
+<section class="panel" id="contactPanel" hidden><h2>Contacter le créateur</h2><p class="muted" id="creatorName"></p><p class="desc">Une question sur ce modèle ? Envoyez un message privé au créateur. Votre adresse e-mail et votre numéro ne seront pas affichés publiquement.</p><div id="publicContacts" class="features" style="margin:14px 0"></div><div id="contactAccess"></div><form id="contactForm" hidden><label for="contactBody" style="display:block;font-size:12px;font-weight:700;margin:12px 0 7px">Votre message</label><textarea id="contactBody" maxlength="3000" required placeholder="Écrivez votre question (3000 caractères maximum)…" style="width:100%;min-height:120px;padding:12px;border:1px solid #ffffff25;border-radius:9px;background:#0b1225;color:white;font:13px 'DM Sans'"></textarea><button class="btn" id="sendMessage" type="submit">Envoyer le message</button></form><div class="status" id="contactStatus" role="status"></div></section></main>
 <footer class="bottom wrap"><a href="boutique.html">Retour au catalogue</a></footer>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -25,8 +25,17 @@ else{
   if(p.demo_url){const a=document.createElement('a');a.className='btn';a.href=p.demo_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Voir la démonstration ↗';$('demoArea').append(a);}
   if(p.creator_id){
    $('contactPanel').hidden=false;
-   const {data:creator}=await db.from('profiles').select('display_name').eq('id',p.creator_id).maybeSingle();
+   const {data:creator}=await db.from('profiles').select('display_name,contact_email,whatsapp_url,telegram_url,discord_url,instagram_url,facebook_url,linkedin_url,x_url,contact_public').eq('id',p.creator_id).maybeSingle();
    $('creatorName').textContent='Créateur : '+(creator?.display_name||'Créateur MDC');
+   const contacts=[
+    ['E-mail',creator?.contact_email?'mailto:'+creator.contact_email:''],
+    ['WhatsApp',creator?.whatsapp_url],['Telegram',creator?.telegram_url],['Discord',creator?.discord_url],
+    ['Instagram',creator?.instagram_url],['Facebook',creator?.facebook_url],['LinkedIn',creator?.linkedin_url],['X',creator?.x_url]
+   ];
+   if(creator?.contact_public){
+    contacts.forEach(([label,url])=>{if(!url)return;const a=document.createElement('a');a.className='feature';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Contacter via '+label;$('publicContacts').append(a);});
+   }
+   if(!creator?.contact_public||!contacts.some(x=>x[1])){$('publicContacts').textContent='Le créateur n’a pas publié de coordonnées externes. Vous pouvez lui écrire en privé ci-dessous.';}
    const {data:{user}}=await db.auth.getUser();
    if(!user){
     const link=document.createElement('a');link.className='btn';link.href='buyer-account.html';link.textContent='Se connecter pour contacter le créateur';$('contactAccess').append(link);
