@@ -33,8 +33,10 @@ else{
  if(error){$('profileStatus').textContent='Profil indisponible. Vérifiez que la migration profils/messagerie a été exécutée.';}
  else{$('displayName').value=profile.display_name||'';$('bio').value=profile.bio||'';$('avatar').value=profile.avatar_url||'';$('website').value=profile.website_url||'';$('contactEmail').value=profile.contact_email||'';$('whatsapp').value=profile.whatsapp_url||'';$('telegram').value=profile.telegram_url||'';$('discord').value=profile.discord_url||'';$('instagram').value=profile.instagram_url||'';$('facebook').value=profile.facebook_url||'';$('linkedin').value=profile.linkedin_url||'';$('xProfile').value=profile.x_url||'';$('contactPublic').checked=!!profile.contact_public;}
  $('profileForm').addEventListener('submit',async e=>{e.preventDefault();$('saveProfile').disabled=true;$('profileStatus').textContent='Enregistrement…';const payload={display_name:$('displayName').value.trim(),bio:$('bio').value.trim(),avatar_url:$('avatar').value.trim(),website_url:$('website').value.trim(),contact_email:$('contactEmail').value.trim(),whatsapp_url:$('whatsapp').value.trim(),telegram_url:$('telegram').value.trim(),discord_url:$('discord').value.trim(),instagram_url:$('instagram').value.trim(),facebook_url:$('facebook').value.trim(),linkedin_url:$('linkedin').value.trim(),x_url:$('xProfile').value.trim(),contact_public:$('contactPublic').checked};const {error}=await db.from('profiles').update(payload).eq('id',session.user.id);$('profileStatus').textContent=error?'Échec : '+error.message:'Profil mis à jour.';$('saveProfile').disabled=false;});
+ let productRows=[];
  async function loadProducts(){
   const {data:rows,error}=await db.from('marketplace_products').select('id,title,category,price_usd,moderation_status,creator_visible,created_at,subtitle,description,features,demo_url,assets_inventory,license_type,zip_path,icon_path,preview_paths,withdrawn_at').eq('creator_id',session.user.id).order('created_at',{ascending:false});
+  productRows=rows||[];
   const box=$('productList');box.innerHTML='';
   if(error){box.textContent='Catalogue indisponible. Exécutez les migrations catalogue et édition dans Supabase.';return;}
   if(!rows.length){box.textContent='Aucune publication pour le moment.';return;}
@@ -66,7 +68,7 @@ else{
    }
    const newScreens=[...$('editScreens').files];
    if(newScreens.length){
-    const current=rows.find(x=>x.id===id)?.preview_paths||[];
+    const current=productRows.find(x=>x.id===id)?.preview_paths||[];
     if(current.length+newScreens.length>8)throw new Error('Maximum 8 captures d’aperçu au total.');
     const paths=[...current];
     for(const file of newScreens){
