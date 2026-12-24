@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b18"><title>Créateur — MDC Digital Market</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#080b18;--text:#f4f6ff;--muted:#a4acc5;--cyan:#62e7ff;--line:#ffffff20}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#43236b55,transparent 32%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1050px;margin:auto;padding:0 22px}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font:700 14px 'Space Grotesk';letter-spacing:1px}.muted{color:var(--muted)}.hero{padding:55px 0 28px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:700}h1,h2,h3{font-family:'Space Grotesk'}h1{font-size:clamp(34px,5vw,52px);margin:12px 0}.profile{display:grid;grid-template-columns:150px 1fr;gap:25px;align-items:center;padding:26px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#151f39,#101629)}.avatar{width:140px;height:140px;border-radius:22px;object-fit:cover;background:#0b1225;border:1px solid var(--line)}.bio{color:#d6def1;line-height:1.85;font-size:14px;white-space:pre-wrap}.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.link{padding:10px 13px;border:1px solid #62e7ff55;border-radius:9px;color:#bdefff;font-size:12px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:40px 0 16px}.section-head h2{font-size:24px;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-bottom:60px}.card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#141d35,#0e1426)}.art{height:175px;display:grid;place-items:center;background:radial-gradient(circle,#6948a8,#241c48 70%);overflow:hidden}.art img{width:100%;height:100%;object-fit:contain;padding:20px}.art b{font:700 54px 'Space Grotesk'}.info{padding:18px}.type{font-size:9px;letter-spacing:1.5px;color:var(--cyan);font-weight:700}.info h3{font-size:18px;margin:9px 0}.info p{font-size:12px;line-height:1.7;color:var(--muted);min-height:40px}.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:13px;margin-top:14px;font-size:12px}.price{font-weight:700}.action{padding:9px 11px;border-radius:8px;background:linear-gradient(100deg,#5bdff5,#a48aff);color:#08101c;font-weight:800;font-size:11px}.status{padding:14px;border:1px solid var(--line);border-radius:10px;color:#bdefff;font-size:12px;line-height:1.7}.bottom{border-top:1px solid var(--line);padding:25px 0;color:#8995b1;font-size:11px}@media(max-width:760px){.profile{grid-template-columns:1fr;text-align:center}.avatar{margin:auto}.links{justify-content:center}.grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
+</style></head><body><header class="top wrap"><a class="brand" href="index.html">MDC DIGITAL MARKET</a><a class="muted" href="boutique.html">← Retour à la boutique</a></header>
+<main class="wrap"><section class="hero"><div class="eyebrow">ESPACE CRÉATEUR · MDC MARKETPLACE</div><h1 id="heading">Profil du créateur</h1><div class="status" id="status">Chargement du profil…</div></section>
+<section class="profile" id="profile" hidden><img class="avatar" id="avatar" alt="Photo du créateur"><div><div class="eyebrow">CRÉATEUR MDC</div><h2 id="name"></h2><p class="bio" id="bio"></p><div class="links" id="links"></div></div></section>
+<div class="section-head"><h2>Ses créations disponibles</h2><span class="muted" id="count"></span></div><section class="grid" id="products"></section></main>
+<footer class="bottom wrap"><a href="boutique.html">Découvrir toutes les créations</a></footer>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './assets/js/supabase-client.js';
+const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getElementById(id);
+const creatorId=new URLSearchParams(location.search).get('id');
+const status=(message)=>$('status').textContent=message;
+if(!creatorId){status('Identifiant du créateur manquant.');}
+else{
+ const {data:rows,error}=await db.rpc('get_public_creator_profile',{p_creator_id:creatorId});
+ const creator=rows?.[0];
+ if(error||!creator){status('Ce profil n’est pas disponible ou ne possède pas encore de création publiée.');}
+ else{
+  $('profile').hidden=false;$('heading').textContent=creator.display_name||'Créateur MDC';document.title=$('heading').textContent+' — MDC Digital Market';$('name').textContent=creator.display_name||'Créateur MDC';$('bio').textContent=creator.bio||'Ce créateur partage ses ressources numériques sur MDC Digital Market.';
+  if(creator.avatar_url){$('avatar').src=creator.avatar_url;}else{$('avatar').src='assets/images/creator-default.png';}
+  $('avatar').onerror=()=>{$('avatar').style.display='none';};
+  if(creator.website_url){const a=document.createElement('a');a.className='link';a.href=creator.website_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Site / Portfolio ↗';$('links').append(a);}
+  // Les coordonnées externes sont lues séparément ; la politique RLS ne les expose que si le créateur les a rendues publiques.
+  const {data:contact}=await db.from('profiles').select('contact_email,whatsapp_url,telegram_url,discord_url,instagram_url,facebook_url,linkedin_url,x_url,contact_public').eq('id',creatorId).maybeSingle();
+  if(contact?.contact_public){
+   const items=[['E-mail','mailto:'+contact.contact_email,contact.contact_email],['WhatsApp',contact.whatsapp_url,'WhatsApp'],['Telegram',contact.telegram_url,'Telegram'],['Discord',contact.discord_url,'Discord'],['Instagram',contact.instagram_url,'Instagram'],['Facebook',contact.facebook_url,'Facebook'],['LinkedIn',contact.linkedin_url,'LinkedIn'],['X',contact.x_url,'X / Twitter']];
+   items.forEach(([label,url,text])=>{if(!url||url==='mailto:')return;const a=document.createElement('a');a.className='link';a.href=url;a.textContent=label+' ↗';if(!url.startsWith('mailto:')){a.target='_blank';a.rel='noopener noreferrer';}$('links').append(a);});
+  }
+  const {data:products,error:productError}=await db.from('marketplace_products').select('id,title,category,subtitle,description,price_usd,icon_path').eq('creator_id',creatorId).eq('moderation_status','approved').eq('creator_visible',true).order('created_at',{ascending:false});
+  if(productError){status('Profil chargé, mais impossible de récupérer les produits : '+productError.message);}
+  else{
+   $('count').textContent=(products?.length||0)+' modèle(s)';
+   for(const p of products||[]){
+    const card=document.createElement('article');card.className='card';const art=document.createElement('div');art.className='art';
+    if(p.icon_path){const img=document.createElement('img');img.src=db.storage.from('mdc-product-previews').getPublicUrl(p.icon_path).data.publicUrl;img.alt='Icône '+p.title;img.loading='lazy';art.append(img);}else{const b=document.createElement('b');b.textContent='✦';art.append(b);}
+    const info=document.createElement('div');info.className='info';const type=document.createElement('div');type.className='type';type.textContent=p.category||'RESSOURCE NUMÉRIQUE';const title=document.createElement('h3');title.textContent=p.title;const desc=document.createElement('p');desc.textContent=p.subtitle||p.description||'';const foot=document.createElement('div');foot.className='foot';const price=document.createElement('span');price.className='price';price.textContent=Number(p.price_usd)===0?'Gratuit':Number(p.price_usd).toFixed(2)+' USD';const link=document.createElement('a');link.className='action';link.href='marketplace-product.html?id='+encodeURIComponent(p.id);link.textContent='Voir le modèle ↗';foot.append(price,link);info.append(type,title,desc,foot);card.append(art,info);$('products').append(card);
+   }
+   status('Profil public vérifié · '+products.length+' création(s) approuvée(s).');
+  }
+ }
+}
+</script></body></html>
