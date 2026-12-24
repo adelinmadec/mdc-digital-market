@@ -54,7 +54,7 @@ else{
       const upload=async(file,label)=>{
         const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
         const path=folder+'/'+label+'-'+crypto.randomUUID()+'.'+ext;
-        const {error}=await supabase.storage.from('mdc-product-submissions').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+        const {error}=await supabase.storage.from('mdc-product-submissions').upload(path,file,{contentType:label==='package'?'application/zip':(file.type||'application/octet-stream'),upsert:false});
         if(error)throw error;return path;
       };
       status('Envoi sécurisé de l’archive ZIP…');
