@@ -16,10 +16,14 @@ const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getE
 const id=new URLSearchParams(location.search).get('id');
 if(!id){$('productStatus').textContent='Référence de produit manquante.';}
 else{
- const {data:p,error}=await db.from('marketplace_products').select('id,creator_id,title,category,subtitle,price_usd,description,features,demo_url,license_type').eq('id',id).eq('moderation_status','approved').eq('creator_visible',true).maybeSingle();
+ const {data:p,error}=await db.from('marketplace_products').select('id,creator_id,title,category,subtitle,price_usd,description,features,demo_url,license_type,icon_path,preview_paths').eq('id',id).eq('moderation_status','approved').eq('creator_visible',true).maybeSingle();
  if(error||!p){$('title').textContent='Produit indisponible';$('productStatus').textContent='Cette fiche n’existe plus ou n’est pas encore publiée.';$('price').textContent='';$('description').textContent='Retournez au catalogue pour découvrir les créations actuellement disponibles.';}
  else{
   document.title=p.title+' — MDC Digital Market';$('title').textContent=p.title;$('subtitle').textContent=p.subtitle||p.category;$('productStatus').textContent='✓ Création approuvée · '+p.category;$('price').textContent=Number(p.price_usd)===0?'Gratuit':Number(p.price_usd).toFixed(2)+' USD';$('description').textContent=p.description;
+  const gallery=document.createElement('div');gallery.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0';
+  const imagePaths=[...(p.icon_path?[p.icon_path]:[]),...(Array.isArray(p.preview_paths)?p.preview_paths:[])];
+  imagePaths.forEach((path,index)=>{const img=document.createElement('img');img.src=db.storage.from('mdc-product-previews').getPublicUrl(path).data.publicUrl;img.alt=(index===0&&p.icon_path?'Icône de ':'Aperçu de ')+p.title;img.loading='lazy';img.style.cssText='width:100%;max-height:260px;object-fit:contain;background:#0b1225;border:1px solid #ffffff20;border-radius:12px;padding:8px';gallery.append(img);});
+  if(imagePaths.length)$('subtitle').after(gallery);
   $('features').innerHTML='';(p.features||'Détails du produit disponibles sur demande.').split(/\n|,/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const el=document.createElement('div');el.className='feature';el.textContent='✓ '+x;$('features').append(el)});
   const license={personal:'Usage personnel uniquement. Toute redistribution ou revente du fichier est interdite.',commercial:'Usage commercial autorisé pour les projets finaux. La revente ou redistribution du fichier source est interdite.',transferable_resale:'Licence proposée avec transfert/revente, sous réserve de validation des droits et des conditions précises.',exclusive:'Vente exclusive proposée. Les droits transférés doivent être définis et vérifiés avant la vente.'};$('license').textContent=license[p.license_type]||'Licence en cours de vérification.';
   if(p.demo_url){const a=document.createElement('a');a.className='btn';a.href=p.demo_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Voir la démonstration ↗';$('demoArea').append(a);}
