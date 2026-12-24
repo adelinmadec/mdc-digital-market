@@ -45,6 +45,28 @@ else{
   try{
    const id=$('editProductId').value;
    const patch={title:$('editTitle').value.trim(),category:$('editCategory').value.trim(),subtitle:$('editSubtitle').value.trim(),price_usd:Number($('editPrice').value),description:$('editDescription').value.trim(),features:$('editFeatures').value.trim(),demo_url:$('editDemo').value.trim(),assets_inventory:$('editAssets').value.trim(),license_type:$('editLicense').value};
+   const icon=$('editIcon').files[0];
+   if(icon){
+    if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(icon.type)||icon.size>5*1024*1024)throw new Error('Icône invalide ou supérieure à 5 Mo.');
+    const ext=(icon.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path=session.user.id+'/'+id+'/icon-'+crypto.randomUUID()+'.'+ext;
+    const {error:iconErr}=await db.storage.from('mdc-product-submissions').upload(path,icon,{contentType:icon.type,upsert:false});
+    if(iconErr)throw iconErr;patch.icon_path=path;
+   }
+   const newScreens=[...$('editScreens').files];
+   if(newScreens.length){
+    const current=rows.find(x=>x.id===id)?.preview_paths||[];
+    if(current.length+newScreens.length>8)throw new Error('Maximum 8 captures d’aperçu au total.');
+    const paths=[...current];
+    for(const file of newScreens){
+     if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Chaque aperçu doit être PNG, JPG ou WebP et inférieur à 5 Mo.');
+     const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+     const path=session.user.id+'/'+id+'/preview-'+crypto.randomUUID()+'.'+ext;
+     const {error:screenErr}=await db.storage.from('mdc-product-submissions').upload(path,file,{contentType:file.type,upsert:false});
+     if(screenErr)throw screenErr;paths.push(path);
+    }
+    patch.preview_paths=paths;
+   }
    const replacement=$('editZip').files[0];
    if(replacement){
     if(!replacement.name.toLowerCase().endsWith('.zip')||replacement.size<22||replacement.size>100*1024*1024)throw new Error('Le ZIP doit être valide et inférieur à 100 Mo.');
