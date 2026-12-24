@@ -6,7 +6,8 @@
 </style></head><body><header class="top wrap"><a class="brand" href="index.html">MDC DIGITAL MARKET</a><a class="muted" href="boutique.html">← Retour à la boutique</a></header>
 <main class="wrap"><section class="hero"><div class="eyebrow">FICHE PRODUIT · MDC DIGITAL MARKET</div><h1 id="title">Chargement du produit…</h1><p class="muted" id="subtitle"></p></section>
 <section class="panel"><div class="status" id="productStatus">Vérification de la fiche…</div><div class="price" id="price"></div><p class="desc" id="description"></p><h2>Contenu inclus</h2><div class="features" id="features"></div><div id="demoArea"></div><div class="notice"><b>Pré-lancement :</b> les paiements et téléchargements de ce produit ne sont pas encore activés. Aucun montant ne vous sera demandé. Le fichier ZIP reste dans un stockage privé jusqu’à la mise en service du paiement vérifié et de la livraison sécurisée.</div></section>
-<section class="panel"><h2>Licence et utilisation</h2><p class="desc" id="license"></p><p class="muted" style="font-size:11px">Les droits exacts seront affichés avec la licence complète validée par la modération avant toute vente.</p></section></main>
+<section class="panel"><h2>Licence et utilisation</h2><p class="desc" id="license"></p><p class="muted" style="font-size:11px">Les droits exacts seront affichés avec la licence complète validée par la modération avant toute vente.</p></section>
+<section class="panel" id="contactPanel" hidden><h2>Contacter le créateur</h2><p class="muted" id="creatorName"></p><p class="desc">Une question sur ce modèle ? Envoyez un message privé au créateur. Votre adresse e-mail et votre numéro ne seront pas affichés publiquement.</p><div id="contactAccess"></div><form id="contactForm" hidden><label for="contactBody" style="display:block;font-size:12px;font-weight:700;margin:12px 0 7px">Votre message</label><textarea id="contactBody" maxlength="3000" required placeholder="Écrivez votre question (3000 caractères maximum)…" style="width:100%;min-height:120px;padding:12px;border:1px solid #ffffff25;border-radius:9px;background:#0b1225;color:white;font:13px 'DM Sans'"></textarea><button class="btn" id="sendMessage" type="submit">Envoyer le message</button></form><div class="status" id="contactStatus" role="status"></div></section></main>
 <footer class="bottom wrap"><a href="boutique.html">Retour au catalogue</a></footer>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -15,13 +16,37 @@ const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getE
 const id=new URLSearchParams(location.search).get('id');
 if(!id){$('productStatus').textContent='Référence de produit manquante.';}
 else{
- const {data:p,error}=await db.from('marketplace_products').select('title,category,subtitle,price_usd,description,features,demo_url,license_type').eq('id',id).eq('moderation_status','approved').eq('creator_visible',true).maybeSingle();
+ const {data:p,error}=await db.from('marketplace_products').select('id,creator_id,title,category,subtitle,price_usd,description,features,demo_url,license_type').eq('id',id).eq('moderation_status','approved').eq('creator_visible',true).maybeSingle();
  if(error||!p){$('title').textContent='Produit indisponible';$('productStatus').textContent='Cette fiche n’existe plus ou n’est pas encore publiée.';$('price').textContent='';$('description').textContent='Retournez au catalogue pour découvrir les créations actuellement disponibles.';}
  else{
   document.title=p.title+' — MDC Digital Market';$('title').textContent=p.title;$('subtitle').textContent=p.subtitle||p.category;$('productStatus').textContent='✓ Création approuvée · '+p.category;$('price').textContent=Number(p.price_usd)===0?'Gratuit':Number(p.price_usd).toFixed(2)+' USD';$('description').textContent=p.description;
   $('features').innerHTML='';(p.features||'Détails du produit disponibles sur demande.').split(/\n|,/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const el=document.createElement('div');el.className='feature';el.textContent='✓ '+x;$('features').append(el)});
   const license={personal:'Usage personnel uniquement. Toute redistribution ou revente du fichier est interdite.',commercial:'Usage commercial autorisé pour les projets finaux. La revente ou redistribution du fichier source est interdite.',transferable_resale:'Licence proposée avec transfert/revente, sous réserve de validation des droits et des conditions précises.',exclusive:'Vente exclusive proposée. Les droits transférés doivent être définis et vérifiés avant la vente.'};$('license').textContent=license[p.license_type]||'Licence en cours de vérification.';
   if(p.demo_url){const a=document.createElement('a');a.className='btn';a.href=p.demo_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Voir la démonstration ↗';$('demoArea').append(a);}
+  if(p.creator_id){
+   $('contactPanel').hidden=false;
+   const {data:creator}=await db.from('profiles').select('display_name').eq('id',p.creator_id).maybeSingle();
+   $('creatorName').textContent='Créateur : '+(creator?.display_name||'Créateur MDC');
+   const {data:{user}}=await db.auth.getUser();
+   if(!user){
+    const link=document.createElement('a');link.className='btn';link.href='buyer-account.html';link.textContent='Se connecter pour contacter le créateur';$('contactAccess').append(link);
+   }else if(user.id===p.creator_id){
+    $('contactStatus').textContent='Vous êtes le créateur de ce modèle.';
+   }else{
+    $('contactForm').hidden=false;
+   }
+   $('contactForm').addEventListener('submit',async e=>{
+    e.preventDefault();const button=$('sendMessage');button.disabled=true;button.textContent='Envoi…';$('contactStatus').textContent='Envoi de votre message…';
+    try{
+     const {data:{user:current},error:authError}=await db.auth.getUser();if(authError)throw authError;if(!current)throw new Error('Votre session a expiré. Reconnectez-vous.');
+     const body=$('contactBody').value.trim();if(!body)throw new Error('Écrivez un message avant de l’envoyer.');
+     const {error}=await db.from('creator_messages').insert({sender_id:current.id,recipient_id:p.creator_id,product_id:p.id,body});
+     if(error)throw error;
+     $('contactBody').value='';$('contactStatus').textContent='✓ Message envoyé. Le créateur pourra vous répondre depuis sa messagerie.';
+    }catch(err){$('contactStatus').textContent='Envoi impossible : '+(err.message||'erreur inconnue');}
+    finally{button.disabled=false;button.textContent='Envoyer le message';}
+   });
+  }
  }
 }
 </script></body></html>
