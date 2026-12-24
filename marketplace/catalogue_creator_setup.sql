@@ -26,7 +26,7 @@ create index if not exists marketplace_products_creator_idx on public.marketplac
 create index if not exists marketplace_products_public_idx on public.marketplace_products(moderation_status, creator_visible, created_at desc);
 alter table public.marketplace_products enable row level security;
 grant select on public.marketplace_products to authenticated, anon;
-grant insert (creator_id,title,category,subtitle,price_usd,description,features,demo_url,icon_path,preview_paths,zip_path,assets_inventory,license_type,third_party_resources) on public.marketplace_products to authenticated;
+grant insert (id,creator_id,title,category,subtitle,price_usd,description,features,demo_url,icon_path,preview_paths,zip_path,assets_inventory,license_type,third_party_resources) on public.marketplace_products to authenticated;
 grant update (title,category,subtitle,price_usd,description,features,demo_url,icon_path,preview_paths,zip_path,assets_inventory,license_type,third_party_resources,creator_visible) on public.marketplace_products to authenticated;
 drop policy if exists "Public can view approved visible products" on public.marketplace_products;
 create policy "Public can view approved visible products" on public.marketplace_products for select to anon, authenticated
