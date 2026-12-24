@@ -7,7 +7,7 @@
 <main class="wrap"><section class="hero"><div class="eyebrow">ESPACE PERSONNEL · CRÉATEUR</div><h1>Mon profil et mes messages.</h1><p class="muted">Gérez votre identité publique et consultez les échanges privés lorsqu'ils seront activés pour les acheteurs.</p></section>
 <div class="grid"><section class="card"><h2>Mon profil créateur</h2><p>Ces informations décrivent votre activité. N'inscrivez pas votre adresse personnelle ni votre numéro privé.</p><form id="profileForm"><label for="displayName">Nom public</label><input id="displayName" maxlength="50" required><label for="avatar">Lien de la photo / avatar</label><input id="avatar" type="url" maxlength="500" placeholder="https://..."><label for="website">Site ou portfolio</label><input id="website" type="url" maxlength="500" placeholder="https://..."><label for="bio">Présentation</label><textarea id="bio" maxlength="600" placeholder="Présentez votre travail en quelques phrases."></textarea><button class="btn" id="saveProfile" type="submit">Enregistrer mon profil</button></form><div class="status" id="profileStatus" role="status"></div></section>
 <section class="card"><h2>Ma messagerie</h2><p>Les messages sont privés : seuls l'expéditeur et le destinataire peuvent les consulter.</p><div class="message-list" id="messages"><div class="message">Chargement de votre boîte de réception…</div></div><div class="status" id="messageStatus" role="status"></div><div class="notice">La messagerie est préparée côté base de données. Le bouton « Contacter le créateur » sera raccordé aux fiches produits quand les annonces seront stockées dans Supabase avec leur propriétaire. Aucun e-mail ou numéro privé ne sera affiché.</div></section>
-<section class="card"><h2>Mes publications</h2><p>La modification des titres, prix, descriptions, aperçus, licences et fichiers ZIP sera disponible dans cette section après la création du catalogue sécurisé et de son stockage privé.</p><a class="btn" href="creator.html">＋ Préparer un nouveau modèle</a></section>
+<section class="card" style="grid-column:1/-1"><h2>Mes publications</h2><p>Retrouvez vos soumissions, modifiez leurs informations et mettez temporairement une annonce en pause. Toute modification du contenu d’un produit approuvé le renvoie automatiquement en modération.</p><div id="productList" class="message-list"><div class="message">Chargement des publications…</div></div><form id="productEditForm" hidden style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px"><input type="hidden" id="editProductId"><label for="editTitle">Titre</label><input id="editTitle" maxlength="90" required><label for="editCategory">Catégorie</label><input id="editCategory" maxlength="60" required><label for="editSubtitle">Phrase de présentation</label><input id="editSubtitle" maxlength="150"><label for="editPrice">Prix USD</label><input id="editPrice" type="number" min="0" max="100000" step="0.01" required><label for="editDescription">Description</label><textarea id="editDescription" maxlength="3000" required></textarea><label for="editFeatures">Fonctionnalités</label><textarea id="editFeatures" maxlength="2000"></textarea><label for="editDemo">Lien de démonstration</label><input id="editDemo" type="url" maxlength="500"><label for="editAssets">Inventaire des assets</label><textarea id="editAssets" maxlength="2000"></textarea><label for="editLicense">Licence</label><select id="editLicense" style="width:100%;padding:12px;border-radius:9px;background:#0b1225;color:white"><option value="personal">Usage personnel</option><option value="commercial">Usage commercial sans revente</option><option value="transferable_resale">Transférable avec droit de revente</option><option value="exclusive">Vente exclusive</option></select><label for="editZip">Remplacer l’archive ZIP (facultatif, 100 Mo max.)</label><input id="editZip" type="file" accept=".zip,application/zip"><button class="btn" type="submit" id="saveProduct">Enregistrer les modifications</button><button class="btn" type="button" id="cancelEdit" style="background:#ffffff18;color:white">Annuler</button><div class="status" id="editStatus"></div></form><a class="btn" href="creator.html">＋ Préparer un nouveau modèle</a><div class="status" id="productsStatus"></div></section>
 <section class="card"><h2>Mon compte</h2><p>Votre espace créateur est protégé par votre session Supabase.</p><button class="btn" id="logout" type="button">Se déconnecter</button><div class="status" id="accountStatus"></div></section></div>
 <footer class="foot"><a href="index.html">Accueil</a><a href="boutique.html">Boutique</a><a href="creator.html">Publier un modèle</a></footer></main>
 <script type="module">
@@ -22,6 +22,43 @@ else{
  if(error){$('profileStatus').textContent='Profil indisponible. Vérifiez que la migration profils/messagerie a été exécutée.';}
  else{$('displayName').value=profile.display_name||'';$('bio').value=profile.bio||'';$('avatar').value=profile.avatar_url||'';$('website').value=profile.website_url||'';}
  $('profileForm').addEventListener('submit',async e=>{e.preventDefault();$('saveProfile').disabled=true;$('profileStatus').textContent='Enregistrement…';const payload={display_name:$('displayName').value.trim(),bio:$('bio').value.trim(),avatar_url:$('avatar').value.trim(),website_url:$('website').value.trim()};const {error}=await db.from('profiles').update(payload).eq('id',session.user.id);$('profileStatus').textContent=error?'Échec : '+error.message:'Profil mis à jour.';$('saveProfile').disabled=false;});
+ async function loadProducts(){
+  const {data:rows,error}=await db.from('marketplace_products').select('id,title,category,price_usd,moderation_status,creator_visible,created_at,subtitle,description,features,demo_url,assets_inventory,license_type,zip_path').eq('creator_id',session.user.id).order('created_at',{ascending:false});
+  const box=$('productList');box.innerHTML='';
+  if(error){box.textContent='Catalogue indisponible. Exécutez les migrations catalogue et édition dans Supabase.';return;}
+  if(!rows.length){box.textContent='Aucune publication pour le moment.';return;}
+  for(const p of rows){
+    const card=document.createElement('article');card.className='message';
+    const title=document.createElement('strong');title.textContent=p.title;
+    const meta=document.createElement('small');meta.textContent=(p.category||'')+' · '+Number(p.price_usd).toFixed(2)+' USD · '+({pending:'En attente de modération',approved:'Approuvé',rejected:'Refusé',changes_requested:'Modifications demandées'}[p.moderation_status]||p.moderation_status)+' · '+(p.creator_visible?'Visible après approbation':'En pause');
+    const edit=document.createElement('button');edit.className='btn';edit.type='button';edit.textContent='Modifier';edit.style.marginRight='8px';
+    edit.onclick=()=>{ $('editProductId').value=p.id;$('editTitle').value=p.title;$('editCategory').value=p.category;$('editSubtitle').value=p.subtitle||'';$('editPrice').value=p.price_usd;$('editDescription').value=p.description;$('editFeatures').value=p.features||'';$('editDemo').value=p.demo_url||'';$('editAssets').value=p.assets_inventory||'';$('editLicense').value=p.license_type;$('editZip').value='';$('editStatus').textContent='';$('productEditForm').hidden=false;$('productEditForm').scrollIntoView({behavior:'smooth'});};
+    const toggle=document.createElement('button');toggle.className='btn';toggle.type='button';toggle.textContent=p.creator_visible?'Mettre en pause':'Réactiver';
+    toggle.onclick=async()=>{toggle.disabled=true;const {error}=await db.from('marketplace_products').update({creator_visible:!p.creator_visible}).eq('id',p.id);if(error)alert('Impossible de modifier : '+error.message);await loadProducts();};
+    card.append(title,meta,edit,toggle);box.append(card);
+  }
+ }
+ await loadProducts();
+ $('cancelEdit').onclick=()=>{$('productEditForm').hidden=true;};
+ $('productEditForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('saveProduct');btn.disabled=true;$('editStatus').textContent='Enregistrement…';
+  try{
+   const id=$('editProductId').value;
+   const patch={title:$('editTitle').value.trim(),category:$('editCategory').value.trim(),subtitle:$('editSubtitle').value.trim(),price_usd:Number($('editPrice').value),description:$('editDescription').value.trim(),features:$('editFeatures').value.trim(),demo_url:$('editDemo').value.trim(),assets_inventory:$('editAssets').value.trim(),license_type:$('editLicense').value};
+   const replacement=$('editZip').files[0];
+   if(replacement){
+    if(!replacement.name.toLowerCase().endsWith('.zip')||replacement.size<22||replacement.size>100*1024*1024)throw new Error('Le ZIP doit être valide et inférieur à 100 Mo.');
+    const path=session.user.id+'/'+id+'/package-'+crypto.randomUUID()+'.zip';
+    const {error:upErr}=await db.storage.from('mdc-product-submissions').upload(path,replacement,{contentType:'application/zip',upsert:false});
+    if(upErr)throw upErr;patch.zip_path=path;
+   }
+   const {error}=await db.from('marketplace_products').update(patch).eq('id',id);
+   if(error)throw error;
+   $('editStatus').textContent='Modifications enregistrées. La fiche est repassée en modération et ne sera pas visible pendant cette vérification.';
+   $('productEditForm').hidden=true;await loadProducts();
+  }catch(err){$('editStatus').textContent='Erreur : '+err.message;}
+  finally{btn.disabled=false;}
+ });
  const {data:messages,error:messageError}=await db.from('creator_messages').select('id,sender_id,recipient_id,body,created_at').or('sender_id.eq.'+session.user.id+',recipient_id.eq.'+session.user.id).order('created_at',{ascending:false}).limit(30);
  $('messages').innerHTML='';
  if(messageError){$('messages').innerHTML='<div class="message">La messagerie sera disponible après l’installation de la migration.</div>';}
