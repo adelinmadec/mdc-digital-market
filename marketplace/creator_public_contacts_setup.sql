@@ -14,6 +14,10 @@ alter table public.profiles
   add column if not exists contact_public boolean not null default false;
 
 alter table public.profiles
+  drop constraint if exists profiles_contact_email_length,
+  drop constraint if exists profiles_contact_urls_length;
+
+alter table public.profiles
   add constraint profiles_contact_email_length check (char_length(contact_email) <= 254),
   add constraint profiles_contact_urls_length check (
     char_length(whatsapp_url) <= 500 and char_length(telegram_url) <= 500 and
