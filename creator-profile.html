@@ -61,7 +61,7 @@ else{
     if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(icon.type)||icon.size>5*1024*1024)throw new Error('Icône invalide ou supérieure à 5 Mo.');
     const ext=(icon.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');
     const path=session.user.id+'/'+id+'/icon-'+crypto.randomUUID()+'.'+ext;
-    const {error:iconErr}=await db.storage.from('mdc-product-submissions').upload(path,icon,{contentType:icon.type,upsert:false});
+    const {error:iconErr}=await db.storage.from('mdc-product-previews').upload(path,icon,{contentType:icon.type,upsert:false});
     if(iconErr)throw iconErr;patch.icon_path=path;
    }
    const newScreens=[...$('editScreens').files];
@@ -73,7 +73,7 @@ else{
      if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Chaque aperçu doit être PNG, JPG ou WebP et inférieur à 5 Mo.');
      const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
      const path=session.user.id+'/'+id+'/preview-'+crypto.randomUUID()+'.'+ext;
-     const {error:screenErr}=await db.storage.from('mdc-product-submissions').upload(path,file,{contentType:file.type,upsert:false});
+     const {error:screenErr}=await db.storage.from('mdc-product-previews').upload(path,file,{contentType:file.type,upsert:false});
      if(screenErr)throw screenErr;paths.push(path);
     }
     patch.preview_paths=paths;
