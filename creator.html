@@ -31,9 +31,61 @@
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './assets/js/supabase-client.js';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const { data: { session }, error } = await supabase.auth.getSession();
-if (error || !session) window.location.replace('creator-login.html');
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const form=document.getElementById('listingForm');
+const preview=document.getElementById('preview');
+const {data:{session},error}=await supabase.auth.getSession();
+if(error||!session){window.location.replace('creator-login.html');}
+else{
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!form.reportValidity())return;
+    const zip=document.getElementById('zip').files[0];
+    const icon=document.getElementById('icon').files[0];
+    const screens=[...document.getElementById('screens').files];
+    const status=msg=>{preview.textContent=msg;preview.classList.add('show');preview.scrollIntoView({behavior:'smooth',block:'center'});};
+    if(!zip||!zip.name.toLowerCase().endsWith('.zip')||zip.size<22||zip.size>100*1024*1024){status('Archive refusée : choisissez un ZIP valide de 100 Mo maximum.');return;}
+    if(screens.length>8){status('Maximum : 8 images d’aperçu.');return;}
+    const images=[...screens,...(icon?[icon]:[])];
+    if(images.some(x=>!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(x.type)||x.size>5*1024*1024)){status('Chaque image doit être PNG, JPG, WebP ou SVG et ne pas dépasser 5 Mo.');return;}
+    const button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try{
+      const productId=crypto.randomUUID(),folder=session.user.id+'/'+productId;
+      const upload=async(file,label)=>{
+        const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+        const path=folder+'/'+label+'-'+crypto.randomUUID()+'.'+ext;
+        const {error}=await supabase.storage.from('mdc-product-submissions').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+        if(error)throw error;return path;
+      };
+      status('Envoi sécurisé de l’archive ZIP…');
+      const zipPath=await upload(zip,'package');
+      let iconPath='';
+      if(icon){status('Envoi de l’icône…');iconPath=await upload(icon,'icon');}
+      const previewPaths=[];
+      for(let i=0;i<screens.length;i++){status('Envoi des aperçus '+(i+1)+'/'+screens.length+'…');previewPaths.push(await upload(screens[i],'preview'));}
+      status('Enregistrement de la fiche pour modération…');
+      const payload={
+        id:productId,creator_id:session.user.id,
+        title:document.getElementById('title').value.trim(),
+        category:document.getElementById('category').value.trim(),
+        subtitle:document.getElementById('subtitle').value.trim(),
+        price_usd:Number(document.getElementById('price').value),
+        description:document.getElementById('description').value.trim(),
+        features:document.getElementById('features').value.trim(),
+        demo_url:document.getElementById('demo').value.trim(),
+        icon_path:iconPath,preview_paths:previewPaths,zip_path:zipPath,
+        assets_inventory:document.getElementById('assets').value.trim(),
+        license_type:document.getElementById('license').value,
+        third_party_resources:document.getElementById('thirdparty').value.trim()
+      };
+      const {error:insertError}=await supabase.from('marketplace_products').insert(payload);
+      if(insertError)throw insertError;
+      status('Soumission enregistrée ! Votre produit est en attente de modération. Il n’est pas encore visible dans la boutique et aucun paiement ni téléchargement acheteur n’est activé. Vous pourrez retrouver cette soumission dans votre espace créateur.');
+      form.reset();
+    }catch(err){status('Échec de la soumission : '+(err.message||'erreur inconnue')+'. Vérifiez que la migration catalogue créateur a été exécutée dans Supabase, puis réessayez.');}
+    finally{button.disabled=false;}
+  },true);
+}
 </script>
 <script>
 const form=document.getElementById('listingForm'),preview=document.getElementById('preview');
