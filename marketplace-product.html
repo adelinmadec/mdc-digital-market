@@ -31,6 +31,7 @@ else{
    $('contactPanel').hidden=false;
    const {data:creator}=await db.from('profiles').select('display_name,contact_email,whatsapp_url,telegram_url,discord_url,instagram_url,facebook_url,linkedin_url,x_url,contact_public').eq('id',p.creator_id).maybeSingle();
    $('creatorName').textContent='Créateur : '+(creator?.display_name||'Créateur MDC');
+  const creatorLink=document.createElement('a');creatorLink.className='btn';creatorLink.href='creator-public.html?id='+encodeURIComponent(p.creator_id);creatorLink.textContent='Voir le profil du créateur ↗';$('creatorName').after(creatorLink);
    const contacts=[
     ['E-mail',creator?.contact_email?'mailto:'+creator.contact_email:''],
     ['WhatsApp',creator?.whatsapp_url],['Telegram',creator?.telegram_url],['Discord',creator?.discord_url],
