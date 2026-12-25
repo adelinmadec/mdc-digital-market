@@ -1,0 +1,4 @@
+project_id = "hmjwtqycfywogufvasde"
+
+[functions.scan-submission]
+verify_jwt = true
