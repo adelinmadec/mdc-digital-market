@@ -24,7 +24,7 @@ else{
 }
 async function load(){
  status('Chargement des soumissions…');
- const {data,error}=await db.from('marketplace_products').select('id,creator_id,title,category,price_usd,description,license_type,moderation_status,moderation_note,creator_visible,created_at,icon_path,preview_paths,zip_path').order('created_at',{ascending:false});
+ const {data,error}=await db.from('marketplace_products').select('id,creator_id,title,category,price_usd,description,license_type,moderation_status,moderation_note,creator_visible,created_at,icon_path,preview_paths,zip_path,archive_check_status,archive_check_report,archive_sha256,security_reviewed_at').order('created_at',{ascending:false});
  if(error){status('Impossible de charger les produits : '+error.message);return;}
  all=data||[];await render();status(all.length+' produit(s) dans le catalogue.');
 }
@@ -55,18 +55,27 @@ async function render(){
    if(signed?.signedUrl){const a=document.createElement('a');a.className='filelink';a.href=signed.signedUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Télécharger le ZIP privé (lien 5 min) ↗';files.append(a);}
    else{const warning=document.createElement('span');warning.className='meta';warning.textContent='ZIP non accessible : '+(signedError?.message||'vérifiez la migration admin_submission_access_setup.sql');files.append(warning);}
   }
+  const scan=document.createElement('div');scan.className='creatorbox';scan.textContent='Contrôle ZIP : '+(p.archive_check_status||'pending')+' · SHA-256 : '+(p.archive_sha256||'non disponible')+' · '+(p.archive_check_report?.note||p.archive_check_report?.error||'');
+  if(Array.isArray(p.archive_check_report?.findings)&&p.archive_check_report.findings.length){const findings=document.createElement('div');findings.className='meta';findings.textContent='Éléments à examiner : '+p.archive_check_report.findings.join(' | ');scan.append(findings);}
+  const securityLabel=document.createElement('label');securityLabel.className='meta';securityLabel.style.display='block';securityLabel.style.margin='12px 0';
+  const securityCheck=document.createElement('input');securityCheck.type='checkbox';securityCheck.style.width='auto';securityCheck.style.marginRight='8px';securityCheck.checked=!!p.security_reviewed_at;
+  securityLabel.append(securityCheck,document.createTextNode(' J’ai téléchargé le ZIP, effectué une analyse antivirus à jour et vérifié les fichiers et droits de distribution.'));
   const note=document.createElement('textarea');note.className='note';note.maxLength=1500;note.placeholder='Note au créateur (obligatoire pour demander des corrections ou refuser)…';note.value=p.moderation_note||'';
   const actions=document.createElement('div');actions.className='actions';
   const make=(label,state,cls)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.onclick=()=>review(p,state,note,b);actions.append(b);};
   make('✓ Approuver','approved','approve');make('Demander des corrections','changes_requested','changes');make('Refuser','rejected','reject');
-  card.append(title,meta,creator,desc,license,gallery,files,note,actions);box.append(card);
+  card.append(title,meta,creator,desc,license,gallery,files,scan,securityLabel,note,actions);box.append(card);
  }
 }
 async function review(p,next,note,button){
  if(next!=='approved'&&!note.value.trim()){alert('Ajoutez une note expliquant la décision.');note.focus();return;}
+ if(next==='approved'&&p.archive_check_status!=='valid'){alert('Le ZIP doit d’abord réussir le contrôle structurel.');return;}
+ if(next==='approved'&&!securityCheck.checked){alert('Téléchargez le ZIP, analysez-le avec un antivirus à jour et cochez la confirmation avant approbation.');return;}
  if(!confirm('Confirmer : '+labels[next]+' ?'))return;
  button.disabled=true;
- const {error}=await db.from('marketplace_products').update({moderation_status:next,moderation_note:note.value.trim(),moderation_reviewed_at:new Date().toISOString(),moderation_reviewed_by:admin,creator_visible:next==='approved'?p.creator_visible:false}).eq('id',p.id);
+ const update={moderation_status:next,moderation_note:note.value.trim(),moderation_reviewed_at:new Date().toISOString(),moderation_reviewed_by:admin,creator_visible:next==='approved'?p.creator_visible:false};
+ if(next==='approved')update.security_reviewed_at=new Date().toISOString();
+ const {error}=await db.from('marketplace_products').update(update).eq('id',p.id);
  if(error){alert('Échec de la modération : '+error.message);button.disabled=false;return;}
  await load();
 }
