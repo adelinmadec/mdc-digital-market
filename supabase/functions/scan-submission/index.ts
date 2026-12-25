@@ -28,6 +28,7 @@ function inspectZip(bytes: Uint8Array) {
   const commentLength = view.getUint16(eocd + 20, true);
   if (disk || centralDisk || diskEntries !== entries) throw new Error("Multi-volume ZIP is not allowed");
   if (entries === 0 || entries > 5000) throw new Error("ZIP must contain between 1 and 5000 entries");
+  if (centralSize === 0xffffffff || centralOffset === 0xffffffff) throw new Error("ZIP64 archives are not accepted yet");
   if (eocd + 22 + commentLength > bytes.length || centralOffset + centralSize > eocd)
     throw new Error("Invalid ZIP directory bounds");
 
@@ -51,7 +52,7 @@ function inspectZip(bytes: Uint8Array) {
     const nameBytes = bytes.slice(pos + 46, pos + 46 + nameLen);
     const name = new TextDecoder("utf-8", { fatal: false }).decode(nameBytes).replaceAll("\\", "/");
     if (!name || name.startsWith("/") || /^[a-z]:/i.test(name) ||
-        name.split("/").some(part => part === ".." || part === "." || part === ""))
+        name.split("/").some((part, index, all) => part === ".." || part === "." || (part === "" && index !== all.length - 1)))
       throw new Error("Unsafe archive path detected");
     if (names.has(name)) throw new Error("Duplicate archive entry detected");
     names.add(name);
