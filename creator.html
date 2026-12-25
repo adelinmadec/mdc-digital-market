@@ -81,7 +81,13 @@ else{
       };
       const {error:insertError}=await supabase.from('marketplace_products').insert(payload);
       if(insertError)throw insertError;
-      status('Soumission enregistrée ! Votre produit est en attente de modération. Il n’est pas encore visible dans la boutique et aucun paiement ni téléchargement acheteur n’est activé. Vous pourrez retrouver cette soumission dans votre espace créateur.');
+      status('Soumission enregistrée. Vérification structurelle du ZIP en cours…');
+      const {data:scanData,error:scanError}=await supabase.functions.invoke('scan-submission',{body:{productId}});
+      if(scanError||!scanData?.ok){
+        status('Soumission enregistrée, mais le ZIP a été refusé ou le contrôle n’a pas pu aboutir. La fiche reste bloquée pour vérification. '+(scanData?.error||scanError?.message||''));
+      }else{
+        status('Soumission enregistrée. Structure ZIP validée ('+scanData.report.entries+' fichiers/entrées). SHA-256 : '+scanData.sha256+'. Attention : ce contrôle ne remplace pas un antivirus. Un administrateur devra analyser le ZIP et vérifier son contenu avant approbation.');
+      }
       form.reset();
     }catch(err){status('Échec de la soumission : '+(err.message||'erreur inconnue')+'. Vérifiez que la migration catalogue créateur a été exécutée dans Supabase, puis réessayez.');}
     finally{button.disabled=false;}
